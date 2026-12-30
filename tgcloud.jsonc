@@ -1,0 +1,4 @@
+{
+  "static": { "source": "dist" },
+  "schedules": { "finance-digest": { "task": "digest", "cron": "*/5 * * * *" } }
+}

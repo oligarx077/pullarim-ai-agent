@@ -1,0 +1,38 @@
+{
+  "name": "pullarim-ai-agent",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test",
+    "test:mobile": "node --test scripts/mobile.mjs",
+    "ai:check": "node worker/run.mjs --check"
+  },
+  "optionalDependencies": {
+    "@ffmpeg-installer/win32-x64": "^4.1.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tgcloud/cli": "0.3.0",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/rus": "^1.0.0",
+    "@tesseract.js-data/uzb": "^1.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "echarts": "^6.1.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "tesseract.js": "^6.0.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}
