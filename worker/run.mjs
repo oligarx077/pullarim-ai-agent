@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { recognize } from './openai.mjs'
 import { reserve } from '../tgcloud/lib/recognition.js'
+import { hiddenKey } from './prompt.mjs'
 
 const owner = Number(
   process.env.PULLARIM_OWNER ||
@@ -12,9 +13,7 @@ const owner = Number(
 )
 if (!Number.isSafeInteger(owner) || owner < 1) throw Error('PULLARIM_OWNER')
 const check = process.argv.includes('--check')
-const key = check ? '' : readFileSync(0, 'utf8').trim()
-if (!check && !/^sk-[a-zA-Z0-9_-]{20,}$/.test(key))
-  throw Error('Проверьте формат проектного ключа')
+const piped = process.argv.includes('--stdin')
 function cloud(op, params = {}) {
   return new Promise((resolve, reject) => {
     const env = { ...process.env, NO_COLOR: '1' }
@@ -46,10 +45,24 @@ function cloud(op, params = {}) {
     proc.stdin.end(JSON.stringify({ op, owner, ...params }))
   })
 }
-if (check) {
-  const status = await cloud('check')
-  console.log('Telegram Serverless:', status.ready ? 'доступен' : 'ошибка')
-} else {
+if (check || !piped) {
+  const status = await cloud('check').catch(() => null)
+  if (!status?.ready) {
+    console.error(
+      'Telegram Serverless недоступен. Проверьте сеть и вход tgcloud.',
+    )
+    process.exit(1)
+  }
+  console.log('Telegram Serverless: доступен')
+}
+if (!check) {
+  // Сохраняем совместимость с запуском через SecureString из PowerShell.
+  const key = piped ? readFileSync(0, 'utf8').trim() : await hiddenKey()
+  if (!key) process.exit(0)
+  if (!/^sk-[a-zA-Z0-9_-]{20,}$/.test(key)) {
+    console.error('Проверьте формат проектного ключа')
+    process.exit(1)
+  }
   // Проверяем доступность моделей до включения распознавания.
   for (const model of ['gpt-transcribe', 'gpt-6-luna']) {
     const res = await fetch('https://api.openai.com/v1/models/' + model, {
